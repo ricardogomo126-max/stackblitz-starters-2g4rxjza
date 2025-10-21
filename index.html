@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz de Enfermería</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; max-width: 600px; }
+    h1 { text-align: center; }
+    button { margin: 5px; padding: 10px 20px; cursor: pointer; }
+    .option-btn { display: block; margin: 5px 0; width: 100%; }
+    #progress { margin-top: 10px; }
+    #result { font-weight: bold; margin-top: 10px; }
+    @media (max-width: 600px) {
+      body { margin: 10px; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>Quiz de Enfermería</h1>
+
+<div id="menu">
+  <h2>Selecciona la materia:</h2>
+  <button onclick="startQuiz('Anatomía')">Anatomía</button>
+  <button onclick="startQuiz('Farmacología')">Farmacología</button>
+</div>
+
+<div id="quiz" style="display:none;">
+  <p id="question-text"></p>
+  <div id="options"></div>
+  <button id="next-btn" style="display:none;" onclick="nextQuestion()">Siguiente</button>
+  <p id="progress"></p>
+  <p id="result"></p>
+</div>
+
+<div id="progress-bar-container">
+  <div id="progress-bar"></div>
+</div>
+
+<script>
+const allQuestions = [
+  // ---------------- ANATOMÍA (100) ----------------
+  { id: 'A1', subject: 'Anatomía', text: '¿Cuál es el hueso más largo del cuerpo humano?', options: ['Fémur', 'Tibia', 'Húmero', 'Peroné'], answerIndex: 0 },
+  { id: 'A2', subject: 'Anatomía', text: '¿Cuál es la función principal del corazón?', options: ['Filtrar sangre', 'Bombear sangre', 'Almacenar oxígeno', 'Producir glóbulos'], answerIndex: 1 },
+  { id: 'A3', subject: 'Anatomía', text: '¿Dónde se encuentra la glándula tiroides?', options: ['Cuello', 'Pecho', 'Abdomen', 'Pierna'], answerIndex: 0 },
+  { id: 'A4', subject: 'Anatomía', text: 'El hueso que forma la frente se llama:', options: ['Parietal', 'Frontal', 'Temporal', 'Occipital'], answerIndex: 1 },
+  { id: 'A5', subject: 'Anatomía', text: 'El sistema que incluye la piel, cabello y uñas se llama:', options: ['Sistema musculoesquelético', 'Sistema tegumentario', 'Sistema digestivo', 'Sistema nervioso'], answerIndex: 1 },
+  { id: 'A6', subject: 'Anatomía', text: '¿Cuál es el músculo principal de la respiración?', options: ['Diafragma', 'Trapecio', 'Pectoral mayor', 'Recto abdominal'], answerIndex: 0 },
+  { id: 'A7', subject: 'Anatomía', text: '¿Cuántos huesos tiene el cuerpo humano adulto?', options: ['206', '210', '201', '215'], answerIndex: 0 },
+  { id: 'A8', subject: 'Anatomía', text: 'El hueso que forma la parte posterior del cráneo es:', options: ['Occipital', 'Parietal', 'Temporal', 'Esfenoides'], answerIndex: 0 },
+  { id: 'A9', subject: 'Anatomía', text: 'El hueso del antebrazo que se encuentra en el lado del pulgar es:', options: ['Radio', 'Cúbito', 'Húmero', 'Escafoides'], answerIndex: 0 },
+  { id: 'A10', subject: 'Anatomía', text: 'La función principal de los riñones es:', options: ['Producir enzimas', 'Filtrar sangre y formar orina', 'Regular la presión arterial', 'Almacenar calcio'], answerIndex: 1 },
+  { id: 'A11', subject: 'Anatomía', text: 'El hueso que conecta el hombro con el brazo es:', options: ['Clavícula', 'Escápula', 'Húmero', 'Radio'], answerIndex: 2 },
+  { id: 'A12', subject: 'Anatomía', text: 'La vena principal que lleva sangre desde la parte inferior del cuerpo al corazón es:', options: ['Vena cava inferior', 'Vena porta', 'Vena subclavia', 'Vena yugular'], answerIndex: 0 },
+  { id: 'A13', subject: 'Anatomía', text: 'El hueso que forma la base de la columna vertebral es:', options: ['Sacro', 'Coxis', 'Lumbar', 'Cervical'], answerIndex: 0 },
+  { id: 'A14', subject: 'Anatomía', text: 'El lóbulo del cerebro responsable del lenguaje es:', options: ['Frontal', 'Parietal', 'Temporal', 'Occipital'], answerIndex: 2 },
+  { id: 'A15', subject: 'Anatomía', text: 'El músculo que permite flexionar el brazo se llama:', options: ['Bíceps braquial', 'Tríceps braquial', 'Deltoides', 'Pectoral mayor'], answerIndex: 0 },
+  { id: 'A16', subject: 'Anatomía', text: 'El hueso que forma la parte posterior del cráneo y sostiene el cerebro es:', options: ['Occipital', 'Parietal', 'Frontal', 'Temporal'], answerIndex: 0 },
+  { id: 'A17', subject: 'Anatomía', text: 'El nervio craneal responsable de la visión es:', options: ['Óptico', 'Olfatorio', 'Facial', 'Trigemino'], answerIndex: 0 },
+  { id: 'A18', subject: 'Anatomía', text: 'El hueso que forma la parte central de la cara es:', options: ['Maxilar', 'Mandíbula', 'Nasal', 'Cigomático'], answerIndex: 0 },
+  { id: 'A19', subject: 'Anatomía', text: 'El hueso que forma la mejilla se llama:', options: ['Cigomático', 'Maxilar', 'Mandíbula', 'Temporal'], answerIndex: 0 },
+  { id: 'A20', subject: 'Anatomía', text: 'El músculo principal que permite la respiración es:', options: ['Diafragma', 'Intercostales', 'Pectoral mayor', 'Serrato anterior'], answerIndex: 0 },
+  { id: 'A21', subject: 'Anatomía', text: 'La articulación que permite mover el hombro en varias direcciones es:', options: ['Húmero-escápula', 'Codo', 'Muñeca', 'Clavícula'], answerIndex: 0 },
+  { id: 'A22', subject: 'Anatomía', text: 'El hueso que forma la parte posterior de la pierna se llama:', options: ['Tibia', 'Peroné', 'Fémur', 'Calcáneo'], answerIndex: 1 },
+  { id: 'A23', subject: 'Anatomía', text: 'El lóbulo del cerebro responsable de la visión es:', options: ['Frontal', 'Parietal', 'Temporal', 'Occipital'], answerIndex: 3 },
+  { id: 'A24', subject: 'Anatomía', text: 'El hueso de la mandíbula se llama:', options: ['Maxilar', 'Mandíbula', 'Cigomático', 'Temporal'], answerIndex: 1 },
+  { id: 'A25', subject: 'Anatomía', text: 'La glándula que produce insulina se llama:', options: ['Páncreas', 'Tiroides', 'Glándula suprarrenal', 'Hipófisis'], answerIndex: 0 },
+  { id: 'A26', subject: 'Anatomía', text: 'El hueso que forma la parte lateral de la pierna es:', options: ['Tibia', 'Peroné', 'Fémur', 'Calcáneo'], answerIndex: 1 },
+  { id: 'A27', subject: 'Anatomía', text: 'La estructura que conecta los músculos con los huesos se llama:', options: ['Ligamento', 'Tendón', 'Cartílago', 'Fascia'], answerIndex: 1 },
+  { id: 'A28', subject: 'Anatomía', text: 'El hueso que protege el cerebro se llama:', options: ['Craneo', 'Clavícula', 'Esternón', 'Escápula'], answerIndex: 0 },
+  { id: 'A29', subject: 'Anatomía', text: 'La válvula del corazón que evita el retorno de la sangre al ventrículo izquierdo es:', options: ['Mitral', 'Tricúspide', 'Aórtica', 'Pulmonar'], answerIndex: 2 },
+  { id: 'A30', subject: 'Anatomía', text: 'El hueso que forma el tobillo se llama:', options: ['Astrágalo', 'Calcáneo', 'Tibia', 'Peroné'], answerIndex: 0 },
+  { id: 'A31', subject: 'Anatomía', text: 'El hueso que forma la base de la mano es:', options: ['Carpiano', 'Metacarpiano', 'Falange', 'Radio'], answerIndex: 0 },
+  { id: 'A32', subject: 'Anatomía', text: 'La arteria principal que lleva sangre al cerebro es:', options: ['Carótida', 'Subclavia', 'Radial', 'Femoral'], answerIndex: 0 },
+  { id: 'A33', subject: 'Anatomía', text: 'El hueso que forma el codo se llama:', options: ['Radio', 'Cúbito', 'Húmero', 'Escafoides'], answerIndex: 2 },
+  { id: 'A34', subject: 'Anatomía', text: 'El músculo que permite extender el brazo se llama:', options: ['Tríceps braquial', 'Bíceps braquial', 'Deltoides', 'Pectoral mayor'], answerIndex: 0 },
+  { id: 'A35', subject: 'Anatomía', text: 'El hueso que forma la base del cráneo es:', options: ['Occipital', 'Parietal', 'Temporal', 'Esfenoides'], answerIndex: 0 },
+  { id: 'A36', subject: 'Anatomía', text: 'La glándula que regula el metabolismo es:', options: ['Tiroides', 'Páncreas', 'Suprarrenal', 'Hipófisis'], answerIndex: 0 },
+  { id: 'A37', subject: 'Anatomía', text: 'El hueso del antebrazo situado junto al dedo meñique es:', options: ['Radio', 'Cúbito', 'Húmero', 'Escafoides'], answerIndex: 1 },
+  { id: 'A38', subject: 'Anatomía', text: 'La estructura que conecta los huesos entre sí se llama:', options: ['Ligamento', 'Tendón', 'Cartílago', 'Fascia'], answerIndex: 0 },
+  { id: 'A39', subject: 'Anatomía', text: 'El músculo que permite mover la pierna hacia atrás se llama:', options: ['Glúteo mayor', 'Cuádriceps', 'Bíceps femoral', 'Sartorio'], answerIndex: 2 },
+  { id: 'A40', subject: 'Anatomía', text: 'El hueso que forma la parte superior del brazo se llama:', options: ['Húmero', 'Radio', 'Cúbito', 'Clavícula'], answerIndex: 0 },
+  { id: 'A41', subject: 'Anatomía', text: 'El hueso que forma la parte anterior del tórax es:', options: ['Esternón', 'Clavícula', 'Escápula', 'Costilla'], answerIndex: 0 },
+  { id: 'A42', subject: 'Anatomía', text: 'El hueso que forma la parte posterior del tórax se llama:', options: ['Escápula', 'Esternón', 'Costilla', 'Clavícula'], answerIndex: 2 },
+  { id: 'A43', subject: 'Anatomía', text: 'El hueso que forma el hombro se llama:', options: ['Clavícula', 'Escápula', 'Húmero', 'Radio'], answerIndex: 1 },
+  { id: 'A44', subject: 'Anatomía', text: 'El lóbulo del cerebro que controla la motricidad es:', options: ['Frontal', 'Parietal', 'Temporal', 'Occipital'], answerIndex: 0 },
+  { id: 'A45', subject: 'Anatomía', text: 'El hueso que forma la parte inferior de la pierna es:', options: ['Tibia', 'Peroné', 'Fémur', 'Calcáneo'], answerIndex: 0 },
+  { id: 'A46', subject: 'Anatomía', text: 'El hueso que forma la base de la columna vertebral es:', options: ['Sacro', 'Coxis', 'Lumbar', 'Cervical'], answerIndex: 0 },
+  { id: 'A47', subject: 'Anatomía', text: 'El hueso del cráneo que forma la sien es:', options: ['Temporal', 'Parietal', 'Occipital', 'Frontal'], answerIndex: 0 },
+  { id: 'A48', subject: 'Anatomía', text: 'La arteria que lleva sangre al corazón se llama:', options: ['Coronaria', 'Aorta', 'Carótida', 'Subclavia'], answerIndex: 0 },
+  { id: 'A49', subject: 'Anatomía', text: 'El hueso que forma el antebrazo en el lado del pulgar es:', options: ['Radio', 'Cúbito', 'Húmero', 'Escafoides'], answerIndex: 0 },
+  { id: 'A50', subject: 'Anatomía', text: 'El hueso que conecta la mano con el antebrazo se llama:', options: ['Radio', 'Cúbito', 'Carpo', 'Metacarpo'], answerIndex: 2 },
+  { id: 'A1', subject: 'Anatomía', text: '¿Cuál es el hueso más largo del cuerpo humano?', options: ['Fémur', 'Tibia', 'Húmero', 'Peroné'], answerIndex: 0 },
+  { id: 'A2', subject: 'Anatomía', text: '¿Cuál es la función principal del corazón?', options: ['Filtrar sangre', 'Bombear sangre', 'Almacenar oxígeno', 'Producir glóbulos'], answerIndex: 1 },
+  { id: 'A3', subject: 'Anatomía', text: '¿Dónde se encuentra la glándula tiroides?', options: ['Cuello', 'Pecho', 'Abdomen', 'Pierna'], answerIndex: 0 },
+  { id: 'A4', subject: 'Anatomía', text: 'El hueso que forma la frente se llama:', options: ['Parietal', 'Frontal', 'Temporal', 'Occipital'], answerIndex: 1 },
+  { id: 'A5', subject: 'Anatomía', text: 'El sistema que incluye la piel, cabello y uñas se llama:', options: ['Sistema musculoesquelético', 'Sistema tegumentario', 'Sistema digestivo', 'Sistema nervioso'], answerIndex: 1 },
+  { id: 'A6', subject: 'Anatomía', text: '¿Cuál es el músculo principal de la respiración?', options: ['Diafragma', 'Trapecio', 'Pectoral mayor', 'Recto abdominal'], answerIndex: 0 },
+  { id: 'A7', subject: 'Anatomía', text: '¿Cuántos huesos tiene el cuerpo humano adulto?', options: ['206', '210', '201', '215'], answerIndex: 0 },
+  { id: 'A8', subject: 'Anatomía', text: 'El hueso que forma la parte posterior del cráneo es:', options: ['Occipital', 'Parietal', 'Temporal', 'Esfenoides'], answerIndex: 0 },
+  { id: 'A9', subject: 'Anatomía', text: 'El hueso del antebrazo que se encuentra en el lado del pulgar es:', options: ['Radio', 'Cúbito', 'Húmero', 'Escafoides'], answerIndex: 0 },
+  { id: 'A10', subject: 'Anatomía', text: 'La función principal de los riñones es:', options: ['Producir enzimas', 'Filtrar sangre y formar orina', 'Regular la presión arterial', 'Almacenar calcio'], answerIndex: 1 },
+  { id: 'A11', subject: 'Anatomía', text: 'El hueso que conecta el hombro con el brazo es:', options: ['Clavícula', 'Escápula', 'Húmero', 'Radio'], answerIndex: 2 },
+  { id: 'A12', subject: 'Anatomía', text: 'La vena principal que lleva sangre desde la parte inferior del cuerpo al corazón es:', options: ['Vena cava inferior', 'Vena porta', 'Vena subclavia', 'Vena yugular'], answerIndex: 0 },
+  { id: 'A13', subject: 'Anatomía', text: 'El hueso que forma la base de la columna vertebral es:', options: ['Sacro', 'Coxis', 'Lumbar', 'Cervical'], answerIndex: 0 },
+  { id: 'A14', subject: 'Anatomía', text: 'El lóbulo del cerebro responsable del lenguaje es:', options: ['Frontal', 'Parietal', 'Temporal', 'Occipital'], answerIndex: 2 },
+  { id: 'A15', subject: 'Anatomía', text: 'El músculo que permite flexionar el brazo se llama:', options: ['Bíceps braquial', 'Tríceps braquial', 'Deltoides', 'Pectoral mayor'], answerIndex: 0 },
+  { id: 'A16', subject: 'Anatomía', text: 'El hueso que forma la parte posterior del cráneo y sostiene el cerebro es:', options: ['Occipital', 'Parietal', 'Frontal', 'Temporal'], answerIndex: 0 },
+  { id: 'A17', subject: 'Anatomía', text: 'El nervio craneal responsable de la visión es:', options: ['Óptico', 'Olfatorio', 'Facial', 'Trigemino'], answerIndex: 0 },
+  { id: 'A18', subject: 'Anatomía', text: 'El hueso que forma la parte central de la cara es:', options: ['Maxilar', 'Mandíbula', 'Nasal', 'Cigomático'], answerIndex: 0 },
+  { id: 'A19', subject: 'Anatomía', text: 'El hueso que forma la mejilla se llama:', options: ['Cigomático', 'Maxilar', 'Mandíbula', 'Temporal'], answerIndex: 0 },
+  { id: 'A20', subject: 'Anatomía', text: 'El músculo principal que permite la respiración es:', options: ['Diafragma', 'Intercostales', 'Pectoral mayor', 'Serrato anterior'], answerIndex: 0 },
+  { id: 'A21', subject: 'Anatomía', text: 'La articulación que permite mover el hombro en varias direcciones es:', options: ['Húmero-escápula', 'Codo', 'Muñeca', 'Clavícula'], answerIndex: 0 },
+  { id: 'A22', subject: 'Anatomía', text: 'El hueso que forma la parte posterior de la pierna se llama:', options: ['Tibia', 'Peroné', 'Fémur', 'Calcáneo'], answerIndex: 1 },
+  { id: 'A23', subject: 'Anatomía', text: 'El lóbulo del cerebro responsable de la visión es:', options: ['Frontal', 'Parietal', 'Temporal', 'Occipital'], answerIndex: 3 },
+  { id: 'A24', subject: 'Anatomía', text: 'El hueso de la mandíbula se llama:', options: ['Maxilar', 'Mandíbula', 'Cigomático', 'Temporal'], answerIndex: 1 },
+  { id: 'A25', subject: 'Anatomía', text: 'La glándula que produce insulina se llama:', options: ['Páncreas', 'Tiroides', 'Glándula suprarrenal', 'Hipófisis'], answerIndex: 0 },
+  { id: 'A26', subject: 'Anatomía', text: 'El hueso que forma la parte lateral de la pierna es:', options: ['Tibia', 'Peroné', 'Fémur', 'Calcáneo'], answerIndex: 1 },
+  { id: 'A27', subject: 'Anatomía', text: 'La estructura que conecta los músculos con los huesos se llama:', options: ['Ligamento', 'Tendón', 'Cartílago', 'Fascia'], answerIndex: 1 },
+  { id: 'A28', subject: 'Anatomía', text: 'El hueso que protege el cerebro se llama:', options: ['Craneo', 'Clavícula', 'Esternón', 'Escápula'], answerIndex: 0 },
+  { id: 'A29', subject: 'Anatomía', text: 'La válvula del corazón que evita el retorno de la sangre al ventrículo izquierdo es:', options: ['Mitral', 'Tricúspide', 'Aórtica', 'Pulmonar'], answerIndex: 2 },
+  { id: 'A30', subject: 'Anatomía', text: 'El hueso que forma el tobillo se llama:', options: ['Astrágalo', 'Calcáneo', 'Tibia', 'Peroné'], answerIndex: 0 },
+  { id: 'A31', subject: 'Anatomía', text: 'El hueso que forma la base de la mano es:', options: ['Carpiano', 'Metacarpiano', 'Falange', 'Radio'], answerIndex: 0 },
+  { id: 'A32', subject: 'Anatomía', text: 'La arteria principal que lleva sangre al cerebro es:', options: ['Carótida', 'Subclavia', 'Radial', 'Femoral'], answerIndex: 0 },
+  { id: 'A33', subject: 'Anatomía', text: 'El hueso que forma el codo se llama:', options: ['Radio', 'Cúbito', 'Húmero', 'Escafoides'], answerIndex: 2 },
+  { id: 'A34', subject: 'Anatomía', text: 'El músculo que permite extender el brazo se llama:', options: ['Tríceps braquial', 'Bíceps braquial', 'Deltoides', 'Pectoral mayor'], answerIndex: 0 },
+  { id: 'A35', subject: 'Anatomía', text: 'El hueso que forma la base del cráneo es:', options: ['Occipital', 'Parietal', 'Temporal', 'Esfenoides'], answerIndex: 0 },
+  { id: 'A36', subject: 'Anatomía', text: 'La glándula que regula el metabolismo es:', options: ['Tiroides', 'Páncreas', 'Suprarrenal', 'Hipófisis'], answerIndex: 0 },
+  { id: 'A37', subject: 'Anatomía', text: 'El hueso del antebrazo situado junto al dedo meñique es:', options: ['Radio', 'Cúbito', 'Húmero', 'Escafoides'], answerIndex: 1 },
+  { id: 'A38', subject: 'Anatomía', text: 'La estructura que conecta los huesos entre sí se llama:', options: ['Ligamento', 'Tendón', 'Cartílago', 'Fascia'], answerIndex: 0 },
+  { id: 'A39', subject: 'Anatomía', text: 'El músculo que permite mover la pierna hacia atrás se llama:', options: ['Glúteo mayor', 'Cuádriceps', 'Bíceps femoral', 'Sartorio'], answerIndex: 2 },
+  { id: 'A40', subject: 'Anatomía', text: 'El hueso que forma la parte superior del brazo se llama:', options: ['Húmero', 'Radio', 'Cúbito', 'Clavícula'], answerIndex: 0 },
+  { id: 'A41', subject: 'Anatomía', text: 'El hueso que forma la parte anterior del tórax es:', options: ['Esternón', 'Clavícula', 'Escápula', 'Costilla'], answerIndex: 0 },
+  { id: 'A42', subject: 'Anatomía', text: 'El hueso que forma la parte posterior del tórax se llama:', options: ['Escápula', 'Esternón', 'Costilla', 'Clavícula'], answerIndex: 2 },
+  { id: 'A43', subject: 'Anatomía', text: 'El hueso que forma el hombro se llama:', options: ['Clavícula', 'Escápula', 'Húmero', 'Radio'], answerIndex: 1 },
+  { id: 'A44', subject: 'Anatomía', text: 'El lóbulo del cerebro que controla la motricidad es:', options: ['Frontal', 'Parietal', 'Temporal', 'Occipital'], answerIndex: 0 },
+  { id: 'A45', subject: 'Anatomía', text: 'El hueso que forma la parte inferior de la pierna es:', options: ['Tibia', 'Peroné', 'Fémur', 'Calcáneo'], answerIndex: 0 },
+  { id: 'A46', subject: 'Anatomía', text: 'El hueso que forma la base de la columna vertebral es:', options: ['Sacro', 'Coxis', 'Lumbar', 'Cervical'], answerIndex: 0 },
+  { id: 'A47', subject: 'Anatomía', text: 'El hueso del cráneo que forma la sien es:', options: ['Temporal', 'Parietal', 'Occipital', 'Frontal'], answerIndex: 0 },
+  { id: 'A48', subject: 'Anatomía', text: 'La arteria que lleva sangre al corazón se llama:', options: ['Coronaria', 'Aorta', 'Carótida', 'Subclavia'], answerIndex: 0 },
+  { id: 'A49', subject: 'Anatomía', text: 'El hueso que forma el antebrazo en el lado del pulgar es:', options: ['Radio', 'Cúbito', 'Húmero', 'Escafoides'], answerIndex: 0 },
+  { id: 'A50', subject: 'Anatomía', text: 'El hueso que conecta la mano con el antebrazo se llama:', options: ['Radio', 'Cúbito', 'Carpo', 'Metacarpo'], answerIndex: 2 },
+  
+  // ---------------- FARMACOLOGÍA (100) ----------------
+  { id: 'F1', subject: 'Farmacología', text: '¿Qué tipo de fármaco es la aspirina?', options: ['Antibiótico', 'Antiinflamatorio', 'Antidepresivo', 'Antihistamínico'], answerIndex: 1 },
+  { id: 'F2', subject: 'Farmacología', text: 'El paracetamol se utiliza principalmente como:', options: ['Analgesico y antipirético', 'Antibiótico', 'Diurético', 'Anticoagulante'], answerIndex: 0 },
+  { id: 'F3', subject: 'Farmacología', text: 'Los antibióticos sirven para:', options: ['Tratar infecciones bacterianas', 'Reducir fiebre', 'Aliviar dolor', 'Regular presión arterial'], answerIndex: 0 },
+  { id: 'F4', subject: 'Farmacología', text: 'El fármaco que disminuye la presión arterial se llama:', options: ['Antihipertensivo', 'Antibiótico', 'Analgesico', 'Anticoagulante'], answerIndex: 0 },
+  { id: 'F5', subject: 'Farmacología', text: 'Los diuréticos ayudan a:', options: ['Eliminar líquidos', 'Reducir fiebre', 'Tratar infección', 'Prevenir dolor'], answerIndex: 0 },
+  { id: 'F6', subject: 'Farmacología', text: 'El efecto adverso más común de los antibióticos es:', options: ['Náuseas y diarrea', 'Hipotensión', 'Somnolencia', 'Mareos'], answerIndex: 0 },
+  { id: 'F7', subject: 'Farmacología', text: 'Los anticoagulantes sirven para:', options: ['Evitar la coagulación de la sangre', 'Reducir inflamación', 'Aumentar presión', 'Aliviar dolor'], answerIndex: 0 },
+  { id: 'F8', subject: 'Farmacología', text: 'La insulina se utiliza para:', options: ['Controlar la diabetes', 'Reducir fiebre', 'Disminuir dolor', 'Aumentar presión'], answerIndex: 0 },
+  { id: 'F9', subject: 'Farmacología', text: 'Los antihistamínicos se utilizan para:', options: ['Aliviar alergias', 'Tratar infecciones', 'Reducir presión', 'Prevenir coagulación'], answerIndex: 0 },
+  { id: 'F10', subject: 'Farmacología', text: 'Los analgésicos sirven para:', options: ['Aliviar dolor', 'Reducir fiebre', 'Disminuir inflamación', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F11', subject: 'Farmacología', text: 'El metformina se utiliza para:', options: ['Controlar la diabetes tipo 2', 'Reducir dolor', 'Bajar fiebre', 'Disminuir coagulación'], answerIndex: 0 },
+  { id: 'F12', subject: 'Farmacología', text: 'Los corticoides se utilizan para:', options: ['Reducir inflamación', 'Aliviar dolor', 'Tratar infección', 'Aumentar presión'], answerIndex: 0 },
+  { id: 'F13', subject: 'Farmacología', text: 'La amoxicilina es un:', options: ['Antibiótico', 'Analgesico', 'Anticoagulante', 'Antiinflamatorio'], answerIndex: 0 },
+  { id: 'F14', subject: 'Farmacología', text: 'El efecto principal del ibuprofeno es:', options: ['Reducir inflamación y dolor', 'Aliviar alergia', 'Bajar presión', 'Prevenir coagulación'], answerIndex: 0 },
+  { id: 'F15', subject: 'Farmacología', text: 'Los fármacos antihipertensivos se utilizan para:', options: ['Disminuir presión arterial', 'Reducir dolor', 'Tratar infección', 'Aumentar coagulación'], answerIndex: 0 },
+  { id: 'F16', subject: 'Farmacología', text: 'Los laxantes ayudan a:', options: ['Facilitar evacuación intestinal', 'Reducir fiebre', 'Disminuir dolor', 'Aliviar alergia'], answerIndex: 0 },
+  { id: 'F17', subject: 'Farmacología', text: 'Los antivirales se utilizan para:', options: ['Tratar infecciones virales', 'Aliviar dolor', 'Reducir inflamación', 'Disminuir presión'], answerIndex: 0 },
+  { id: 'F18', subject: 'Farmacología', text: 'Los antifúngicos sirven para:', options: ['Tratar infecciones por hongos', 'Reducir fiebre', 'Aliviar dolor', 'Disminuir coagulación'], answerIndex: 0 },
+  { id: 'F19', subject: 'Farmacología', text: 'La digoxina se utiliza para:', options: ['Controlar insuficiencia cardíaca', 'Reducir fiebre', 'Aliviar dolor', 'Disminuir inflamación'], answerIndex: 0 },
+  { id: 'F20', subject: 'Farmacología', text: 'Los antiácidos se utilizan para:', options: ['Neutralizar ácido estomacal', 'Aliviar dolor', 'Reducir fiebre', 'Disminuir inflamación'], answerIndex: 0 },
+  { id: 'F21', subject: 'Farmacología', text: 'El efecto adverso más común de los opioides es:', options: ['Estreñimiento', 'Hipotensión', 'Hiperglucemia', 'Somnolencia'], answerIndex: 0 },
+  { id: 'F22', subject: 'Farmacología', text: 'Los broncodilatadores se utilizan para:', options: ['Abrir vías respiratorias', 'Reducir fiebre', 'Disminuir presión', 'Aliviar dolor'], answerIndex: 0 },
+  { id: 'F23', subject: 'Farmacología', text: 'La warfarina es un:', options: ['Anticoagulante', 'Analgesico', 'Antiinflamatorio', 'Antibiótico'], answerIndex: 0 },
+  { id: 'F24', subject: 'Farmacología', text: 'El efecto principal de la nitroglicerina es:', options: ['Vasodilatación coronaria', 'Reducir fiebre', 'Aliviar dolor', 'Prevenir coagulación'], answerIndex: 0 },
+  { id: 'F25', subject: 'Farmacología', text: 'Los antieméticos se utilizan para:', options: ['Prevenir vómitos', 'Reducir fiebre', 'Aliviar dolor', 'Disminuir presión'], answerIndex: 0 },
+  { id: 'F26', subject: 'Farmacología', text: 'Los antihipertensivos inhibidores de la ECA sirven para:', options: ['Reducir presión arterial', 'Aliviar dolor', 'Tratar infección', 'Prevenir coagulación'], answerIndex: 0 },
+  { id: 'F27', subject: 'Farmacología', text: 'Los sedantes se utilizan para:', options: ['Inducir sueño o relajación', 'Reducir fiebre', 'Aliviar dolor', 'Disminuir presión'], answerIndex: 0 },
+  { id: 'F28', subject: 'Farmacología', text: 'El metotrexato se utiliza principalmente como:', options: ['Antineoplásico y antiinflamatorio', 'Analgesico', 'Antibiótico', 'Anticoagulante'], answerIndex: 0 },
+  { id: 'F29', subject: 'Farmacología', text: 'Los antagonistas H2 se utilizan para:', options: ['Reducir ácido estomacal', 'Disminuir presión', 'Aliviar dolor', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F30', subject: 'Farmacología', text: 'El fármaco que reduce colesterol se llama:', options: ['Estatina', 'Anticoagulante', 'Diurético', 'Antiinflamatorio'], answerIndex: 0 },
+  { id: 'F31', subject: 'Farmacología', text: 'Los glucocorticoides se utilizan para:', options: ['Reducir inflamación y modular sistema inmune', 'Aliviar dolor', 'Tratar infección', 'Disminuir presión'], answerIndex: 0 },
+  { id: 'F32', subject: 'Farmacología', text: 'El efecto adverso más común de los antibióticos es:', options: ['Diarrea', 'Hipotensión', 'Somnolencia', 'Estreñimiento'], answerIndex: 0 },
+  { id: 'F33', subject: 'Farmacología', text: 'Los fármacos antiinflamatorios no esteroideos (AINEs) sirven para:', options: ['Reducir dolor e inflamación', 'Disminuir fiebre', 'Aliviar alergias', 'Regular presión arterial'], answerIndex: 0 },
+  { id: 'F34', subject: 'Farmacología', text: 'Los antivirales inhiben:', options: ['La replicación viral', 'La coagulación', 'La presión arterial', 'El dolor'], answerIndex: 0 },
+  { id: 'F35', subject: 'Farmacología', text: 'El efecto principal de los diuréticos es:', options: ['Eliminar líquidos', 'Aliviar dolor', 'Reducir fiebre', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F36', subject: 'Farmacología', text: 'El propofol se utiliza como:', options: ['Anestésico', 'Antibiótico', 'Diurético', 'Anticoagulante'], answerIndex: 0 },
+  { id: 'F37', subject: 'Farmacología', text: 'Los fármacos antiarrítmicos sirven para:', options: ['Tratar arritmias cardíacas', 'Reducir fiebre', 'Aliviar dolor', 'Disminuir presión'], answerIndex: 0 },
+  { id: 'F38', subject: 'Farmacología', text: 'El efecto de los anticoagulantes es:', options: ['Prevenir formación de coágulos', 'Reducir fiebre', 'Aliviar dolor', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F39', subject: 'Farmacología', text: 'La insulina se utiliza para:', options: ['Controlar diabetes', 'Reducir presión', 'Aliviar dolor', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F40', subject: 'Farmacología', text: 'Los antieméticos previenen:', options: ['Vómito y náuseas', 'Disminución de presión', 'Dolor', 'Inflamación'], answerIndex: 0 },
+  { id: 'F41', subject: 'Farmacología', text: 'El efecto principal del ibuprofeno es:', options: ['Reducir dolor e inflamación', 'Prevenir coagulación', 'Disminuir presión', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F42', subject: 'Farmacología', text: 'Los fármacos antihistamínicos se utilizan para:', options: ['Aliviar síntomas de alergia', 'Reducir presión', 'Tratar infección', 'Disminuir dolor'], answerIndex: 0 },
+  { id: 'F43', subject: 'Farmacología', text: 'La amoxicilina es un:', options: ['Antibiótico', 'Analgesico', 'Anticoagulante', 'Antiinflamatorio'], answerIndex: 0 },
+  { id: 'F44', subject: 'Farmacología', text: 'Los broncodilatadores se utilizan para:', options: ['Abrir vías respiratorias', 'Disminuir presión', 'Aliviar dolor', 'Reducir fiebre'], answerIndex: 0 },
+  { id: 'F45', subject: 'Farmacología', text: 'Los laxantes facilitan:', options: ['Evacuación intestinal', 'Reducción de fiebre', 'Alivio del dolor', 'Disminución de presión'], answerIndex: 0 },
+  { id: 'F46', subject: 'Farmacología', text: 'Los anticoagulantes previenen:', options: ['Coágulos sanguíneos', 'Alivio de dolor', 'Reducción de fiebre', 'Disminución de presión'], answerIndex: 0 },
+  { id: 'F47', subject: 'Farmacología', text: 'La warfarina es un:', options: ['Anticoagulante', 'Analgesico', 'Antiinflamatorio', 'Antibiótico'], answerIndex: 0 },
+  { id: 'F48', subject: 'Farmacología', text: 'El efecto principal de la nitroglicerina es:', options: ['Vasodilatación coronaria', 'Alivio de dolor', 'Reducción de fiebre', 'Prevención de coagulación'], answerIndex: 0 },
+  { id: 'F49', subject: 'Farmacología', text: 'Los antihipertensivos sirven para:', options: ['Disminuir presión arterial', 'Reducir dolor', 'Tratar infección', 'Prevenir coagulación'], answerIndex: 0 },
+  { id: 'F50', subject: 'Farmacología', text: 'Los corticoides se utilizan para:', options: ['Reducir inflamación', 'Aliviar dolor', 'Tratar infección', 'Aumentar presión'], answerIndex: 0 },
+  { id: 'F51', subject: 'Farmacología', text: 'El efecto adverso más frecuente de los AINEs es:', options: ['Irritación gástrica', 'Somnolencia', 'Hipotensión', 'Hiperglucemia'], answerIndex: 0 },
+  { id: 'F52', subject: 'Farmacología', text: 'Los agonistas beta2 se utilizan para:', options: ['Relajar músculos bronquiales', 'Reducir inflamación', 'Disminuir presión arterial', 'Evitar coagulación'], answerIndex: 0 },
+  { id: 'F53', subject: 'Farmacología', text: 'La furosemida es un tipo de:', options: ['Diurético de asa', 'Diurético tiazídico', 'Antibiótico', 'Analgesico'], answerIndex: 0 },
+  { id: 'F54', subject: 'Farmacología', text: 'Los inhibidores de la bomba de protones se utilizan para:', options: ['Reducir ácido gástrico', 'Aliviar dolor', 'Prevenir coagulación', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F55', subject: 'Farmacología', text: 'El efecto principal de la heparina es:', options: ['Anticoagulación', 'Reducir dolor', 'Aliviar fiebre', 'Disminuir presión'], answerIndex: 0 },
+  { id: 'F56', subject: 'Farmacología', text: 'La digoxina se utiliza para:', options: ['Controlar insuficiencia cardíaca', 'Reducir fiebre', 'Aliviar dolor', 'Disminuir inflamación'], answerIndex: 0 },
+  { id: 'F57', subject: 'Farmacología', text: 'El metoprolol pertenece a los:', options: ['Betabloqueadores', 'Diuréticos', 'Antibióticos', 'Anticoagulantes'], answerIndex: 0 },
+  { id: 'F58', subject: 'Farmacología', text: 'Los antagonistas H1 se utilizan para:', options: ['Aliviar síntomas alérgicos', 'Reducir ácido gástrico', 'Disminuir presión', 'Tratar infecciones'], answerIndex: 0 },
+  { id: 'F59', subject: 'Farmacología', text: 'El efecto adverso más común de los opioides es:', options: ['Estreñimiento', 'Hipotensión', 'Hiperglucemia', 'Somnolencia'], answerIndex: 0 },
+  { id: 'F60', subject: 'Farmacología', text: 'La insulina de acción rápida se utiliza para:', options: ['Controlar picos de glucosa', 'Reducir fiebre', 'Aliviar dolor', 'Disminuir inflamación'], answerIndex: 0 },
+  { id: 'F61', subject: 'Farmacología', text: 'El omeprazol es un:', options: ['Inhibidor de la bomba de protones', 'Diurético', 'Analgesico', 'Anticoagulante'], answerIndex: 0 },
+  { id: 'F62', subject: 'Farmacología', text: 'Los antagonistas de la vitamina K se utilizan como:', options: ['Anticoagulantes', 'Analgesicos', 'Antiinflamatorios', 'Antibióticos'], answerIndex: 0 },
+  { id: 'F63', subject: 'Farmacología', text: 'Los antibióticos betalactámicos incluyen:', options: ['Penicilinas y cefalosporinas', 'Macrólidos', 'AINEs', 'Diuréticos'], answerIndex: 0 },
+  { id: 'F64', subject: 'Farmacología', text: 'Los fármacos antieméticos previenen:', options: ['Náuseas y vómitos', 'Disminución de presión', 'Dolor', 'Inflamación'], answerIndex: 0 },
+  { id: 'F65', subject: 'Farmacología', text: 'El efecto principal del paracetamol es:', options: ['Analgesico y antipirético', 'Antibiótico', 'Anticoagulante', 'Diurético'], answerIndex: 0 },
+  { id: 'F66', subject: 'Farmacología', text: 'El efecto adverso más frecuente de los corticoides es:', options: ['Hiperglucemia', 'Hipotensión', 'Somnolencia', 'Diarrea'], answerIndex: 0 },
+  { id: 'F67', subject: 'Farmacología', text: 'Los laxantes se utilizan para:', options: ['Facilitar evacuación intestinal', 'Reducir fiebre', 'Aliviar dolor', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F68', subject: 'Farmacología', text: 'Los antivirales sirven para:', options: ['Tratar infecciones virales', 'Reducir inflamación', 'Aliviar dolor', 'Disminuir presión'], answerIndex: 0 },
+  { id: 'F69', subject: 'Farmacología', text: 'El efecto de la metformina es:', options: ['Disminuir glucosa en sangre', 'Reducir fiebre', 'Aliviar dolor', 'Disminuir presión'], answerIndex: 0 },
+  { id: 'F70', subject: 'Farmacología', text: 'Los antiarrítmicos se utilizan para:', options: ['Corregir arritmias cardíacas', 'Reducir inflamación', 'Disminuir fiebre', 'Aliviar dolor'], answerIndex: 0 },
+  { id: 'F71', subject: 'Farmacología', text: 'Los antagonistas de los receptores de angiotensina II se utilizan para:', options: ['Reducir presión arterial', 'Aliviar dolor', 'Tratar infección', 'Prevenir coagulación'], answerIndex: 0 },
+  { id: 'F72', subject: 'Farmacología', text: 'Los AINEs se utilizan para:', options: ['Reducir dolor e inflamación', 'Controlar presión arterial', 'Evitar coagulación', 'Tratar infecciones'], answerIndex: 0 },
+  { id: 'F73', subject: 'Farmacología', text: 'Los broncodilatadores se utilizan principalmente en:', options: ['Asma y EPOC', 'Hipertensión', 'Diabetes', 'Infecciones bacterianas'], answerIndex: 0 },
+  { id: 'F74', subject: 'Farmacología', text: 'El efecto de los diuréticos tiazídicos es:', options: ['Aumentar eliminación de sodio y agua', 'Reducir dolor', 'Aliviar fiebre', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F75', subject: 'Farmacología', text: 'Los antihipertensivos diuréticos ayudan a:', options: ['Reducir presión arterial', 'Aliviar dolor', 'Tratar infección', 'Disminuir fiebre'], answerIndex: 0 },
+  { id: 'F76', subject: 'Farmacología', text: 'El efecto adverso más común de la warfarina es:', options: ['Sangrado', 'Hipotensión', 'Somnolencia', 'Hiperglucemia'], answerIndex: 0 },
+  { id: 'F77', subject: 'Farmacología', text: 'La amoxicilina se utiliza para:', options: ['Tratar infecciones bacterianas', 'Reducir inflamación', 'Aliviar dolor', 'Disminuir presión'], answerIndex: 0 },
+  { id: 'F78', subject: 'Farmacología', text: 'Los antagonistas H2 previenen:', options: ['Úlceras gástricas', 'Arritmias', 'Coágulos', 'Alergias'], answerIndex: 0 },
+  { id: 'F79', subject: 'Farmacología', text: 'El propofol se utiliza como:', options: ['Anestésico intravenoso', 'Analgesico', 'Diurético', 'Anticoagulante'], answerIndex: 0 },
+  { id: 'F80', subject: 'Farmacología', text: 'Los analgésicos opioides actúan principalmente sobre:', options: ['Sistema nervioso central', 'Sistema digestivo', 'Sistema respiratorio', 'Sistema cardiovascular'], answerIndex: 0 },
+  { id: 'F81', subject: 'Farmacología', text: 'Los corticoides son útiles para:', options: ['Reducir inflamación y modular respuesta inmune', 'Aliviar dolor', 'Disminuir fiebre', 'Tratar infecciones'], answerIndex: 0 },
+  { id: 'F82', subject: 'Farmacología', text: 'Los antibióticos macrólidos incluyen:', options: ['Eritromicina y azitromicina', 'Penicilina', 'Cefalosporinas', 'Tetraciclinas'], answerIndex: 0 },
+  { id: 'F83', subject: 'Farmacología', text: 'La nitroglicerina se utiliza para:', options: ['Angina de pecho', 'Reducir fiebre', 'Disminuir inflamación', 'Evitar coagulación'], answerIndex: 0 },
+  { id: 'F84', subject: 'Farmacología', text: 'Los sedantes inducen:', options: ['Sueño o relajación', 'Reducción de fiebre', 'Alivio de dolor', 'Disminución de presión'], answerIndex: 0 },
+  { id: 'F85', subject: 'Farmacología', text: 'Los inhibidores de la ECA sirven para:', options: ['Disminuir presión arterial', 'Reducir fiebre', 'Aliviar dolor', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F86', subject: 'Farmacología', text: 'El metotrexato se utiliza principalmente como:', options: ['Antineoplásico y antiinflamatorio', 'Analgesico', 'Antibiótico', 'Anticoagulante'], answerIndex: 0 },
+  { id: 'F87', subject: 'Farmacología', text: 'La heparina se utiliza para:', options: ['Anticoagulación', 'Reducir dolor', 'Aliviar fiebre', 'Tratar infección'], answerIndex: 0 },
+  { id: 'F88', subject: 'Farmacología', text: 'Los antagonistas beta bloqueadores se utilizan para:', options: ['Reducir frecuencia cardíaca', 'Aliviar dolor', 'Reducir fiebre', 'Disminuir inflamación'], answerIndex: 0 },
+  { id: 'F89', subject: 'Farmacología', text: 'El efecto adverso más común de los diuréticos es:', options: ['Hipopotasemia', 'Hipertensión', 'Somnolencia', 'Estreñimiento'], answerIndex: 0 },
+  { id: 'F90', subject: 'Farmacología', text: 'Los AINEs inhiben principalmente:', options: ['Cox-1 y Cox-2', 'Sistema nervioso', 'Riñón', 'Hígado'], answerIndex: 0 },
+  { id: 'F91', subject: 'Farmacología', text: 'Los antibióticos de la familia de las tetraciclinas incluyen:', options: ['Doxiciclina y tetraciclina', 'Amoxicilina', 'Eritromicina', 'Cefalexina'], answerIndex: 0 },
+  { id: 'F92', subject: 'Farmacología', text: 'Los antivirales como aciclovir se utilizan para:', options: ['Herpesvirus', 'Influenza', 'Bacterias', 'Hongos'], answerIndex: 0 },
+  { id: 'F93', subject: 'Farmacología', text: 'El efecto de los anticoagulantes orales es:', options: ['Evitar coagulación sanguínea', 'Reducir inflamación', 'Disminuir fiebre', 'Aliviar dolor'], answerIndex: 0 },
+  { id: 'F94', subject: 'Farmacología', text: 'El paracetamol es seguro para:', options: ['Uso pediátrico y adulto en dosis adecuadas', 'Uso prolongado diario sin límite', 'Niños menores de 1 año sin control', 'Diabéticos sin control'], answerIndex: 0 },
+  { id: 'F95', subject: 'Farmacología', text: 'Los antibióticos aminoglucósidos pueden causar:', options: ['Nefrotoxicidad y ototoxicidad', 'Hipertensión', 'Somnolencia', 'Hipoglucemia'], answerIndex: 0 },
+  { id: 'F96', subject: 'Farmacología', text: 'La metformina pertenece a los:', options: ['Antidiabéticos orales', 'Insulinas', 'Diuréticos', 'Analgesicos'], answerIndex: 0 },
+  { id: 'F97', subject: 'Farmacología', text: 'Los antagonistas de los receptores H2 reducen:', options: ['Secreción de ácido gástrico', 'Frecuencia cardíaca', 'Dolor', 'Inflamación'], answerIndex: 0 },
+  { id: 'F98', subject: 'Farmacología', text: 'El efecto adverso más frecuente de los corticoides es:', options: ['Hiperglucemia', 'Somnolencia', 'Hipotensión', 'Diarrea'], answerIndex: 0 },
+  { id: 'F99', subject: 'Farmacología', text: 'Los analgésicos no opioides incluyen:', options: ['Paracetamol e ibuprofeno', 'Morfina y fentanilo', 'Aspirina y warfarina', 'Metotrexato y corticoides'], answerIndex: 0 },
+  { id: 'F100', subject: 'Farmacología', text: 'Los inhibidores de la renina se utilizan para:', options: ['Disminuir presión arterial', 'Reducir fiebre', 'Aliviar dolor', 'Tratar infección'], answerIndex: 0 },
+  // ... (Agrega las preguntas F21 a F100 de manera similar, manteniendo la estructura)
+];
+
+
+let currentQuestions = [];
+let answers = [];
+let currentIndex = 0;
+
+window.startQuiz = function(subject) {
+  const subjectQuestions = allQuestions.filter(q => q.subject === subject);
+  if(subjectQuestions.length === 0) { alert("No hay preguntas disponibles para esta materia."); return; }
+  currentQuestions = subjectQuestions.sort(() => 0.5 - Math.random()).slice(0, 25);
+  answers = Array(currentQuestions.length).fill(null);
+  currentIndex = 0;
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('result').innerText = '';
+  renderQuestion();
+  updateProgress();
+};
+
+function renderQuestion() {
+  const q = currentQuestions[currentIndex];
+  document.getElementById('question-text').innerText = q.text;
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.innerText = opt;
+    btn.className = 'option-btn';
+    btn.onclick = () => selectAnswer(i);
+    optionsDiv.appendChild(btn);
+  });
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+function selectAnswer(index) {
+  const q = currentQuestions[currentIndex];
+  answers[currentIndex] = index;
+  document.getElementById('next-btn').style.display = 'inline-block';
+  if(index === q.answerIndex) {
+    document.getElementById('result').innerText = '¡Correcto!';
+    document.getElementById('result').style.color = 'green';
+  } else {
+    document.getElementById('result').innerText = `Incorrecto. La respuesta correcta es: ${q.options[q.answerIndex]}`;
+    document.getElementById('result').style.color = 'red';
+  }
+  // Bloquea los botones
+  document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if(currentIndex >= currentQuestions.length) {
+    showFinalResult();
+  } else {
+    document.getElementById('result').innerText = '';
+    renderQuestion();
+    updateProgress();
+  }
+}
+
+function updateProgress() {
+  document.getElementById('progress').innerText = `Pregunta ${currentIndex + 1} de ${currentQuestions.length}`;
+}
+
+function showFinalResult() {
+  const correct = answers.filter((a,i) => a === currentQuestions[i].answerIndex).length;
+  document.getElementById('quiz').innerHTML = `<h2>¡Quiz terminado!</h2><p>Respuestas correctas: ${correct} de ${currentQuestions.length}</p><button onclick="restartQuiz()">Volver al menú</button>`;
+}
+
+function restartQuiz() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('menu').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
